@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>系统盘清理</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="app-shell">
+  <header class="app-header">
+    <div class="brand">
+      <img src="/logo.png" alt="" class="brand-logo">
+      <div class="brand-copy">
+        <span class="kicker">Storage Wellness</span>
+        <h1>系统盘清理</h1>
+      </div>
+    </div>
+    <button id="btn-open-history" class="icon-button" title="清理历史" aria-label="清理历史">
+      <svg class="lucide lucide-history" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M12 7v5l4 2" />
+      </svg>
+    </button>
+  </header>
+
+  <section id="page-overview" class="page active">
+    <section class="wellness-hero">
+      <div class="hero-copy">
+        <span class="kicker">System Balance</span>
+        <h2 id="hero-title">正在读取系统盘</h2>
+        <p id="hero-copy">先扫描，再确认清理。系统目录只在你确认后处理。</p>
+      </div>
+      <div class="hero-meter" aria-hidden="true">
+        <div class="meter-ring">
+          <span id="hero-percent">--</span>
+        </div>
+      </div>
+      <button id="btn-start-scan" class="button primary">开始扫描</button>
+    </section>
+
+    <section class="metrics-grid" aria-label="磁盘指标">
+      <article class="metric-card">
+        <span class="metric-label">已用空间</span>
+        <strong id="metric-used">--</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">剩余空间</span>
+        <strong id="metric-free">--</strong>
+      </article>
+      <article class="metric-card">
+        <span class="metric-label">可检查范围</span>
+        <strong id="metric-cats">--</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Volumes</span>
+          <h3>磁盘概览</h3>
+        </div>
+        <span id="disk-count" class="subtle">加载中</span>
+      </div>
+      <div id="disk-list" class="disk-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <span class="kicker">Clean Zones</span>
+          <h3>清理范围</h3>
+        </div>
+        <span class="subtle">安全项可批量选择</span>
+      </div>
+      <div id="category-list" class="category-grid"></div>
+    </section>
+
+    <section class="calm-note">
+      <strong>建议</strong>
+      <p>优先处理缓存、旧临时文件和过期日志。谨慎项会保留手动确认，不做自动选择。</p>
+    </section>
+  </section>
+
+  <section id="page-scanning" class="page">
+    <section class="focus-panel">
+      <div class="breathing-ring" aria-hidden="true"></div>
+      <span class="kicker">Scanning</span>
+      <h2>正在检查系统盘</h2>
+      <p id="scan-progress-text">准备中</p>
+      <div class="progress-track">
+        <div id="scan-progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="scan-stats" class="subtle"></p>
+    </section>
+  </section>
+
+  <section id="page-results" class="page">
+    <section class="results-hero">
+      <div>
+        <span class="kicker">Scan Result</span>
+        <h2>发现 <span id="total-items">0</span> 项</h2>
+      </div>
+      <div class="size-badge">
+        <strong id="total-size">0 B</strong>
+        <span>预计可释放</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="segmented" role="tablist" aria-label="风险筛选">
+          <button class="filter-button active" data-risk="all">全部</button>
+          <button class="filter-button" data-risk="safe">安全</button>
+          <button class="filter-button" data-risk="caution">谨慎</button>
+        </div>
+        <button id="btn-select-safe" class="button secondary">选择安全项</button>
+      </div>
+      <div id="results-list" class="results-list"></div>
+    </section>
+
+    <section class="action-bar">
+      <div class="selection-copy">
+        <strong id="selected-count">0</strong>
+        <span>项已选择</span>
+        <small id="selected-size">0 B</small>
+      </div>
+      <button id="btn-clean-selected" class="button danger" disabled>确认清理</button>
+    </section>
+  </section>
+
+  <section id="page-cleaning" class="page">
+    <section class="focus-panel">
+      <div class="breathing-ring" aria-hidden="true"></div>
+      <span class="kicker">Cleaning</span>
+      <h2>正在清理</h2>
+      <p>请保持页面打开，完成后会显示结果。</p>
+    </section>
+  </section>
+
+  <section id="page-clean-done" class="page">
+    <section class="panel done-panel">
+      <div id="clean-result-mark" class="done-mark">OK</div>
+      <span class="kicker">Clean Result</span>
+      <h2 id="clean-result-title">清理完成</h2>
+      <div id="clean-summary" class="clean-summary"></div>
+    </section>
+    <div class="footer-actions">
+      <button id="btn-rescan" class="button primary">重新扫描</button>
+      <button id="btn-back-home" class="button secondary">返回概览</button>
+    </div>
+  </section>
+
+  <section id="page-history" class="page">
+    <section class="panel">
+      <div class="section-head">
+        <div>
+          <span class="kicker">History</span>
+          <h3>清理历史</h3>
+        </div>
+        <button id="btn-history-back" class="button secondary compact">返回</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

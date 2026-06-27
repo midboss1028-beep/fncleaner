@@ -1,0 +1,19 @@
+#!/bin/bash
+# fncleaner 升级初始化
+# 保留现有数据，停止旧服务
+
+if [ -f /var/run/fncleaner.pid ]; then
+    PID=$(/bin/cat /var/run/fncleaner.pid)
+    /bin/kill "$PID" 2>/dev/null
+    /bin/rm -f /var/run/fncleaner.pid
+    echo "Stopped old fncleaner service for upgrade"
+fi
+
+PID_FILE="${TRIM_PKGVAR:-/var/lib/fncleaner}/fncleaner.pid"
+if [ -f "$PID_FILE" ]; then
+    PID=$(/bin/cat "$PID_FILE")
+    /bin/kill "$PID" 2>/dev/null
+    /bin/rm -f "$PID_FILE"
+    echo "Stopped old fncleaner service for upgrade"
+fi
+exit 0

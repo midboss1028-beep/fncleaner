@@ -1,0 +1,16 @@
+{
+  ".url": {
+    "fncleaner.APPLICATION": {
+      "title": "系统盘清理",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "http",
+      "port": "39280",
+      "url": "/",
+      "allUsers": false,
+      "control": {
+        "accessPerm": "readonly"
+      }
+    }
+  }
+}

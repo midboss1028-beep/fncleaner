@@ -1,0 +1,89 @@
+#!/bin/bash
+# fncleaner - 系统盘清理应用服务管理脚本
+# 用法: main {start|stop|status}
+# 返回值: 0=成功, 1=失败, 3=未运行
+
+APP_DIR="${TRIM_APPDEST:-/usr/local/app/fncleaner}"
+APP_BIN="$APP_DIR/fncleaner"
+APP_PORT="${TRIM_SERVICE_PORT:-39280}"
+STATE_DIR="${TRIM_PKGVAR:-/var/lib/fncleaner}"
+PID_FILE="$STATE_DIR/fncleaner.pid"
+LOG_FILE="$STATE_DIR/fncleaner.log"
+
+log_msg() {
+    /bin/mkdir -p "$STATE_DIR"
+    echo "$(/bin/date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
+}
+
+start() {
+    if [ -f "$PID_FILE" ]; then
+        PID=$(/bin/cat "$PID_FILE")
+        if /bin/kill -0 "$PID" 2>/dev/null; then
+            log_msg "fncleaner is already running (PID: $PID)"
+            return 0
+        fi
+        /bin/rm -f "$PID_FILE"
+    fi
+
+    if [ ! -x "$APP_BIN" ]; then
+        log_msg "binary is missing or not executable: $APP_BIN"
+        return 1
+    fi
+
+    log_msg "Starting fncleaner from $APP_BIN on port $APP_PORT"
+    FNCLEANER_PORT="$APP_PORT" FNCLEANER_DATA_DIR="$STATE_DIR/data" /usr/bin/nohup "$APP_BIN" >> "$LOG_FILE" 2>&1 &
+    echo $! > "$PID_FILE"
+    /bin/sleep 2
+
+    if /bin/kill -0 "$(/bin/cat "$PID_FILE")" 2>/dev/null; then
+        log_msg "fncleaner started successfully (PID: $(/bin/cat "$PID_FILE"))"
+        return 0
+    else
+        log_msg "Failed to start fncleaner"
+        /bin/rm -f "$PID_FILE"
+        return 1
+    fi
+}
+
+stop() {
+    if [ ! -f "$PID_FILE" ]; then
+        log_msg "fncleaner is not running"
+        return 0
+    fi
+
+    PID=$(/bin/cat "$PID_FILE")
+    if /bin/kill -0 "$PID" 2>/dev/null; then
+        log_msg "Stopping fncleaner (PID: $PID)"
+        /bin/kill "$PID"
+        /bin/sleep 2
+        if /bin/kill -0 "$PID" 2>/dev/null; then
+            /bin/kill -9 "$PID"
+        fi
+        /bin/rm -f "$PID_FILE"
+        log_msg "fncleaner stopped"
+    else
+        /bin/rm -f "$PID_FILE"
+        log_msg "fncleaner was not running (stale PID file removed)"
+    fi
+    return 0
+}
+
+status() {
+    if [ -f "$PID_FILE" ]; then
+        PID=$(/bin/cat "$PID_FILE")
+        if /bin/kill -0 "$PID" 2>/dev/null; then
+            return 0
+        fi
+    fi
+    return 3
+}
+
+case "$1" in
+    start)   start ;;
+    stop)    stop ;;
+    status)  status ;;
+    *)
+        log_msg "Usage: $0 {start|stop|status}"
+        exit 1
+        ;;
+esac

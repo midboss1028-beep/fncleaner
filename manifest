@@ -1,0 +1,15 @@
+appname=fncleaner
+version=1.1.0
+display_name=系统盘清理
+display_name_en=Disk Cleaner
+desc=安全扫描并清理 fnOS 系统盘垃圾文件，包括 APT 缓存、临时文件、旧日志、回收站、缩略图缓存等。只读扫描，用户确认后才执行清理。
+desc_en=Safely scan and clean junk files on fnOS system disk. Read-only scan, user confirms before cleaning.
+source=thirdparty
+platform=x86
+arch=x86_64
+service_port=39280
+checkport=true
+desktop_uidir=ui
+desktop_applaunchname=fncleaner.APPLICATION
+maintainer=Midboss
+maintainer_url=https://github.com/midboss1028-beep/fncleaner

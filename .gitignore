@@ -1,0 +1,9 @@
+.DS_Store
+data/
+dist/
+build/
+.tools/
+*.fpk
+fncleaner
+app.tgz
+app/fncleaner

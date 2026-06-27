@@ -1,0 +1,22 @@
+#!/bin/bash
+# fncleaner 卸载初始化
+# 停止服务并清理运行时文件
+
+# 停止服务（如果正在运行）
+if [ -f /var/run/fncleaner.pid ]; then
+    PID=$(/bin/cat /var/run/fncleaner.pid)
+    /bin/kill "$PID" 2>/dev/null
+    /bin/rm -f /var/run/fncleaner.pid
+fi
+
+PID_FILE="${TRIM_PKGVAR:-/var/lib/fncleaner}/fncleaner.pid"
+if [ -f "$PID_FILE" ]; then
+    PID=$(/bin/cat "$PID_FILE")
+    /bin/kill "$PID" 2>/dev/null
+    /bin/rm -f "$PID_FILE"
+fi
+
+# 保留用户数据目录（清理记录），仅清理日志
+/bin/rm -f /var/log/fncleaner.log
+echo "fncleaner uninstall cleanup completed"
+exit 0

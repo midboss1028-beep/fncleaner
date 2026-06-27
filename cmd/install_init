@@ -1,0 +1,9 @@
+#!/bin/bash
+# fncleaner 安装初始化
+# 创建数据目录用于存储清理记录和备份清单
+
+DATA_DIR="${TRIM_PKGVAR:-/var/lib/fncleaner}"
+/bin/mkdir -p "$DATA_DIR/backups" "$DATA_DIR/history"
+/bin/chmod 755 "$DATA_DIR"
+echo "fncleaner data directory initialized at $DATA_DIR"
+exit 0
